@@ -127,3 +127,20 @@ th { color: var(--muted); font-weight: 600; font-size: 14px; }
 
 .mascot { height: 128px; width: 150px; object-fit: cover; object-position: 50% 62%; border-radius: 20px; border: 3px solid rgba(255,255,255,.35); flex-shrink: 0; }
 .mascot-emoji { font-size: 72px; line-height: 1; flex-shrink: 0; }
+
+/* 登录页 */
+.login-page { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; background: var(--bg); }
+@media (max-width: 860px) { .login-page { grid-template-columns: 1fr; } .login-art { padding: 28px 16px !important; } }
+.login-art { background: linear-gradient(160deg, var(--navy) 0%, var(--navy2) 55%, var(--blue) 100%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px; gap: 6px; }
+.login-art .mascot { height: 220px; width: 260px; border-radius: 28px; border-width: 4px; }
+.login-art .mascot-emoji { font-size: 130px; }
+.login-art h1 { font-size: 38px; margin: 18px 0 6px; letter-spacing: 2px; }
+.login-art p { opacity: .85; margin: 0; }
+.login-box { align-self: center; justify-self: center; width: min(400px, calc(100% - 32px)); background: #fff; border-radius: 28px; padding: 34px 32px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 12px 40px rgba(30, 40, 100, .12); margin: 24px 0; }
+.login-box h2 { margin: 0; font-size: 26px; }
+.login-box label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+.login-box input { font-size: 17px; padding: 13px 16px; }
+.login-box button.primary { padding: 14px; font-size: 18px; border-radius: 14px; margin-top: 4px; }
+.login-box p { margin: 0; }
+.pv-top { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 14px; }
+.pv-top b { font-size: 18px; color: var(--navy); }

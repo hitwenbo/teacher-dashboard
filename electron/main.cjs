@@ -1,4 +1,4 @@
-// 教师工作台桌面版:加载打包在软件里的网页(dist),数据仍连 Supabase 云端
+﻿// 教师工作台桌面版:加载打包在软件里的网页(dist),数据仍连 Supabase 云端
 const { app, BrowserWindow, shell } = require('electron')
 const path = require('path')
 
@@ -8,7 +8,7 @@ function createWindow() {
     height: 880,
     minWidth: 900,
     minHeight: 600,
-    title: '教师工作台',
+    title: '企鹅老师工作台',
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   })
@@ -27,3 +27,4 @@ function createWindow() {
 
 app.whenReady().then(createWindow)
 app.on('window-all-closed', () => app.quit())
+

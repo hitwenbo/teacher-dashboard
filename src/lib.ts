@@ -7,6 +7,9 @@ export const supabase = createClient(
 export const configured = !!import.meta.env.VITE_SUPABASE_URL && !!import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export type CourseType = 'class' | 'one_on_one'
+export const APP_TITLE = '企鹅老师工作台'
+/** 用户名登录:Supabase 按邮箱认证,所以用户名在后台补成内部邮箱(不会真的发邮件)。已含 @ 的按邮箱处理,兼容老账号。 */
+export const toEmail = (u: string) => { const s = u.trim(); return s.includes('@') ? s : `${s.toLowerCase()}@penguin.app` }
 export const MASCOT_SRC = `${import.meta.env.BASE_URL}penguin.png`
 export const typeName = (t: CourseType) => (t === 'class' ? '班课' : '一对一')
 
