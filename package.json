@@ -8,20 +8,32 @@
         "build": "tsc --noEmit && vite build",
         "preview": "vite preview",
         "app": "npm run build && electron .",
-        "dist:win": "npm run build && electron-builder --win portable"
+        "dist:win": "npm run build && electron-builder --win portable",
+        "dist:apk": "npm run build && npx cap sync android && cd android && gradlew.bat assembleDebug"
     },
     "build": {
         "appId": "com.hitwenbo.teacherdashboard",
         "productName": "教师工作台",
-        "directories": { "output": "release" },
-        "files": ["dist/**/*", "electron/**/*", "package.json"],
-        "win": { "target": "portable", "artifactName": "TeacherDashboard-${version}.exe" }
+        "directories": {
+            "output": "release"
+        },
+        "files": [
+            "dist/**/*",
+            "electron/**/*",
+            "package.json"
+        ],
+        "win": {
+            "target": "portable",
+            "artifactName": "TeacherDashboard-${version}.exe"
+        }
     },
     "keywords": [],
     "author": "hitwenbo",
     "license": "ISC",
     "description": "教师工作台",
     "dependencies": {
+        "@capacitor/android": "^9.2.0",
+        "@capacitor/core": "^9.2.0",
         "@supabase/supabase-js": "^2.120.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -29,6 +41,7 @@
         "write-excel-file": "^4.1.21"
     },
     "devDependencies": {
+        "@capacitor/cli": "^8.7.1",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.3.1",
