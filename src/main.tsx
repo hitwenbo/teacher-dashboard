@@ -10,7 +10,6 @@ import SessionPage from './pages/SessionPage'
 import Knowledge from './pages/Knowledge'
 import Materials from './pages/Materials'
 import Toolbox from './pages/Toolbox'
-import Parent from './pages/Parent'
 import './styles.css'
 
 function Login() {
@@ -68,7 +67,6 @@ function App() {
   return (
     <HashRouter>
       <Routes>
-        <Route path="/p/:token" element={<Parent />} />
         <Route
           path="*"
           element={

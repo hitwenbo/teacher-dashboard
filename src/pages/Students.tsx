@@ -1,5 +1,30 @@
 import { useEffect, useState } from 'react'
-import { supabase, typeName, type Student, type Pkg, type CourseType, fmtDate } from '../lib'
+import { supabase, typeName, type Student, type Pkg, type CourseType, fmtDate, fmtTime, sessionHours, exportXlsx } from '../lib'
+
+const ST: Record<string, string> = { present: '到课', leave: '请假', absent: '缺席' }
+const WEEK = ['日', '一', '二', '三', '四', '五', '六']
+
+/** 导出某学生已完成课节的上课记录(发给家长用,不含金额)。 */
+async function exportStudentRecord(s: Student, bal: Record<CourseType, { total: number }>) {
+  const { data, error } = await supabase.from('attendance')
+    .select('status,sessions(start_at,end_at,status,content,homework,courses(name),session_nodes(knowledge_nodes(title)))')
+    .eq('student_id', s.id)
+  if (error) return alert(error.message)
+  const rows = ((data ?? []) as any[]).map((a) => ({ ...a.sessions, att: a.status }))
+    .filter((x) => x && x.status === 'done')
+    .sort((a, b) => a.start_at.localeCompare(b.start_at))
+  if (!rows.length) return alert('该学生还没有已完成的上课记录')
+  const body: (string | number)[][] = rows.map((x) => [
+    fmtDate(x.start_at), '周' + WEEK[new Date(x.start_at).getDay()], fmtTime(x.start_at), fmtTime(x.end_at),
+    sessionHours(x), x.courses?.name ?? '', ST[x.att] ?? '',
+    (x.session_nodes ?? []).map((n: any) => n.knowledge_nodes?.title).filter(Boolean).join('、'),
+    x.content ?? '', x.homework ?? '',
+  ])
+  body.push([], ['剩余课时', '', '', '', '', `班课 ${bal.class.total}`, `一对一 ${bal.one_on_one.total}`, '', '', ''])
+  await exportXlsx(`${s.name}-上课记录-${fmtDate(new Date().toISOString())}.xlsx`, '上课记录',
+    ['日期', '星期', '开始', '结束', '课时', '课程', '出勤', '知识点', '本节内容', '作业'], body,
+    [12, 7, 8, 8, 7, 20, 12, 28, 36, 36])
+}
 import { loadBalances, emptyBalance, type Balances } from '../data'
 
 const blank = { name: '', grade: '', school: '', parent_name: '', parent_contact: '' }
@@ -69,9 +94,7 @@ export default function Students() {
 }
 
 function Detail({ s, pkgs, bal, onEdit, onDelete, onChange, onClose }: any) {
-  const [token, setToken] = useState(s.share_token)
   const [p, setP] = useState({ type: 'class' as CourseType, hours: '', unit_price: '', amount: '', paid_on: fmtDate(new Date().toISOString()), expires_on: '', note: '' })
-  const link = `${location.origin}${location.pathname}#/p/${token}`
   const amountAuto = p.hours && p.unit_price ? String(Number(p.hours) * Number(p.unit_price)) : ''
 
   const addPkg = async () => {
@@ -86,12 +109,6 @@ function Detail({ s, pkgs, bal, onEdit, onDelete, onChange, onClose }: any) {
     setP({ ...p, hours: '', amount: '', note: '', expires_on: '' }); onChange()
   }
   const delPkg = async (id: string) => { if (confirm('删除这条缴费记录?')) { await supabase.from('packages').delete().eq('id', id); onChange() } }
-  const reset = async () => {
-    if (!confirm('重置后旧链接立即失效,确定?')) return
-    const { data, error } = await supabase.rpc('reset_share_token', { p_student: s.id })
-    if (error) return alert(error.message)
-    setToken(data)
-  }
 
   return (
     <div className="card">
@@ -99,9 +116,9 @@ function Detail({ s, pkgs, bal, onEdit, onDelete, onChange, onClose }: any) {
       <p className="muted">{s.grade} {s.school} · 家长:{s.parent_name} {s.parent_contact}</p>
       <div className="row"><button onClick={onEdit}>编辑</button><button className="danger" onClick={onDelete}>删除</button></div>
 
-      <h3>家长查看链接</h3>
-      <div className="row"><input readOnly value={link} style={{ flex: 1, minWidth: 260 }} onFocus={(e) => e.target.select()} />
-        <button onClick={() => navigator.clipboard.writeText(link)}>复制</button><button onClick={reset}>重置链接</button></div>
+      <h3>发给家长</h3>
+      <div className="row"><button className="primary" onClick={() => exportStudentRecord(s, bal)}>⬇ 导出上课记录 Excel</button>
+        <span className="muted">包含日期、时间、出勤、知识点、内容、作业和剩余课时,不含金额</span></div>
 
       <h3>课时包</h3>
       {(['class', 'one_on_one'] as CourseType[]).map((t) => (

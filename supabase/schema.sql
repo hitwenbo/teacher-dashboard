@@ -148,7 +148,9 @@ begin
   ) into result;
   return result;
 end $$;
-grant execute on function parent_view(text) to anon, authenticated;
+-- 家长链接功能已停用:未登录访客不能调用
+revoke execute on function parent_view(text) from public, anon;
+grant execute on function parent_view(text) to authenticated;
 
 -- 重置某学生的家长链接
 create or replace function reset_share_token(p_student uuid) returns text
